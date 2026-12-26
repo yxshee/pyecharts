@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -7,6 +8,13 @@ from pyecharts.faker import Faker
 
 
 class TestPieChart(unittest.TestCase):
+    def test_pie_empty_series_preserves_legend(self):
+        chart = Pie().add("all", [("A", 1)]).add("filtered", [])
+        options = json.loads(chart.dump_options())
+        self.assertEqual(options["series"][1]["data"], [])
+        self.assertTrue(options["series"][1]["showEmptyCircle"])
+        self.assertEqual(options["legend"][0]["data"], ["A"])
+
     @patch("pyecharts.render.engine.write_utf8_html_file")
     def test_pie_base(self, fake_writer):
         c = (
